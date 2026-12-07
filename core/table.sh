@@ -43,7 +43,7 @@ function create_table {
 
         while [[ $num -lt $cols ]]
         do
-            read -p "Enter column $num name: " name
+            read -p "Enter column $((num+1)) name: " name
             choose_type
 
             cols_name[$num]=$name
