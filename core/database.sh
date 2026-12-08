@@ -3,13 +3,19 @@ source validation/validate_database.sh
 
 
 function database_create {
+    validate_database_name $1
+    if [[ $? -eq 1 ]]
+    then
     validate_database_exist $1
-    if [ $check != 0 ]; then
-        echo $check
-        echo "database already exist"
+        if [[ $check -eq 1 ]] 
+        then
+            echo "database already exist"
+        else
+            `mkdir storage/databases/$1`
+            echo "database created successfully"
+        fi
     else
-        `mkdir storage/databases/$1`
-        echo "database created successfully"
+        return 1
     fi
 }
 function database_listing {
