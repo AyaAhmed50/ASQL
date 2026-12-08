@@ -4,7 +4,6 @@ source validation/validate_table.sh
 
 function choose_type {
     PS3="Enter datatype of that column: "
-
     select choice in "INT" "FLOAT" "VARCHAR"
     do
         case $REPLY in
@@ -45,7 +44,6 @@ function create_table {
         do
             read -p "Enter column $((num+1)) name: " name
             choose_type
-
             cols_name[$num]=$name
             cols_type[$num]=$col_type
 
