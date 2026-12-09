@@ -10,12 +10,13 @@ function get_column_type {
     awk -F: -v n="$col_idx" 'NR == n { print tolower($2); exit }' "$meta_file"
 }
 
+# helps us to choose the condition and filter data based on that condition
 function apply_condition {
     typeset table_name=$1
     typeset data_file="storage/databases/$dbname/$table_name/data.txt"
     typeset ans cond_col op val col_type
     typeset -a valid_ops
-    typeset -i cond_col_n
+    typeset -i cond_col_n is_num=0
 
     read -rp "Do you want to add a condition? (y/n): " ans
 
@@ -41,9 +42,11 @@ function apply_condition {
     case $col_type in
         int*|float*|double*|decimal*|number*)
             valid_ops=("=" "!=" ">" "<" ">=" "<=")
+            is_num=1
             ;;
         *)  # string / text / anything else
             valid_ops=("=" "!=")
+            is_num=0
             ;;
     esac
 
@@ -57,7 +60,7 @@ function apply_condition {
 
     # ---- Value -----------------------------------------------------------
     read -rp "Enter the value: " val
-    if [[ ${#valid_ops[@]} -gt 2 && ! "$val" =~ ^-?[0-9]+(\.[0-9]+)?$ ]]
+    if (( is_num )) && [[ ! "$val" =~ ^-?[0-9]+(\.[0-9]+)?$ ]]
     then
         echo "Value must be a number for a '$col_type' column"
         return 1
@@ -66,17 +69,16 @@ function apply_condition {
     # awk uses == for equality
     [[ "$op" == "=" ]] && op="=="
 
-    # Values go through ENVIRON so awk doesn't process backslash escapes.
-    filtered_data=$(COND_VAL="$val" COND_OP="$op" COND_NUM=$(( ${#valid_ops[@]} > 2 )) \
-        awk -F: -v col="$cond_col_n" '
+    filtered_data=$(awk -F: \
+        -v col="$cond_col_n" \
+        -v op="$op" \
+        -v num="$is_num" \
+        -v v="$val" '
         BEGIN {
-            v   = ENVIRON["COND_VAL"]
-            op  = ENVIRON["COND_OP"]
-            num = ENVIRON["COND_NUM"] + 0
-            if (num) b = v + 0; else b = v
+            if (num) b = v + 0; else b = v ""
         }
         {
-            a = num ? $col + 0 : $col
+            a = num ? $col + 0 : $col ""
 
             if      (op == "==" && a == b) print
             else if (op == "!=" && a != b) print
