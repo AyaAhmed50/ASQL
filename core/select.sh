@@ -19,19 +19,14 @@ function select_data {
     fi
 
     cols_total=$(wc -l < "$schema")
-    if [ "$cols_total" -eq 0 ]
-    then
-        echo "table is empty"
-        return 1
-    fi
 
     while true
     do
         read -rp "Select all columns? (y/n): " select_all
         case $select_all in
-            [Yy]|[Yy][Ee][Ss]) select_all=y; break ;;
-            [Nn]|[Nn][Oo])     select_all=n; break ;;
-            *) echo "Please answer yes or no." ;;
+            [Yy]) select_all=y; break ;;
+            [Nn])     select_all=n; break ;;
+            *) echo "Please answer y or n." ;;
         esac
     done
 
@@ -80,14 +75,7 @@ function select_data {
     fi
 
     col_list=$(echo "${cols_numb[*]}" | tr ' ' ',')
-    result=$(echo "$filtered_data" | awk -F: -v cols="$col_list" '
-        BEGIN { n = split(cols, c, ",") }
-        {
-            line = ""
-            for (i = 1; i <= n; i++)
-                line = line (i > 1 ? ":" : "") $(c[i])
-            print line
-        }')
+    result=$(echo "$filtered_data" | cut -d: -f"$col_list")
 
     header=$(echo "${cols_name[*]}" | tr ' ' ':')
 

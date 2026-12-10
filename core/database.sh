@@ -10,6 +10,7 @@ function database_create {
         if [[ $check -eq 1 ]] 
         then
             echo "database already exist"
+            return 1
         else
             `mkdir storage/databases/$1`
             echo "database created successfully"
@@ -26,8 +27,9 @@ function database_listing {
 }
 function database_drop {
     validate_database_exist $1
-    if [ $check != 0 ]; then
+    if [ $check -ne 0 ]; then
         `rm -r storage/databases/$1`
+        echo "database deleted successfully"
     else
         echo "database not found to delete"
     fi

@@ -18,7 +18,7 @@ function choose_type {
 function create_table {
     validate_table_not_exists "$dbname" "$1"
 
-    if [ "$check_table" != 1 ]
+    if [ $check_table -ne 1 ]
     then
         read -p "Enter number of columns: " cols
 
@@ -28,15 +28,33 @@ function create_table {
             return
         fi
 
+        # ask whether the table should have a primary key
+        while true
+        do
+            read -p "Do you want a primary key? (y/n): " want_pk
+            case $want_pk in
+                [Yy]) want_pk=y; break ;;
+                [Nn]) want_pk=n; break ;;
+                *) echo "Please answer y or n." ;;
+            esac
+        done
+
         typeset cols_name[$cols]
         typeset cols_type[$cols]
 
-        read -p "Enter primary key column name: " name
+        # the primary key (if any) is always the first column
+        if [ "$want_pk" = "y" ]
+        then
+            read -p "Enter primary key column name: " name
+            primary=0
+        else
+            read -p "Enter column 1 name: " name
+            primary=-1      # no column will match -> no PK mark in schema
+        fi
         choose_type
 
         cols_name[0]=$name
         cols_type[0]=$col_type
-        primary=0
 
         num=1
 
@@ -79,7 +97,7 @@ function create_table {
 function drop_table {
     validate_table_not_exists "$dbname" "$1"
 
-    if [ "$check_table" == 1 ]
+    if [ $check_table -eq 1 ]
     then
         rm -r "storage/databases/$dbname/$1"
         echo "Table dropped successfully!"

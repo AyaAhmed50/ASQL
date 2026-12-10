@@ -10,7 +10,7 @@ function delete_data {
     if [ $check_table -ne 1 ]
     then
         echo "table doesn't exist"
-        return 1
+        return 0
     fi
 
     # find the rows to delete (sets filtered_data)

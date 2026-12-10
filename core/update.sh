@@ -10,7 +10,7 @@ function validate_value_by_type {
         int)     validate_int "$2" ;;
         float)   validate_float "$2" ;;
         varchar) validate_varchar "$2" ;;
-        *)       return 0 ;;   # unknown type in schema: don't block
+        *)       return 0 ;;   
     esac
 }
 
@@ -47,28 +47,26 @@ function update_data {
     # ---- datatype check (schema line N = column N, assumed "name:type[:...]") ----
     typeset col_type=$(sed -n "${set_col_n}p" "$schema_file" | cut -d: -f2)
 
-    if [[ "$new_val" == *:* ]]
-    then
-        echo "Error: value cannot contain ':'"
-        return 1
-    fi
     if ! validate_value_by_type "$col_type" "$new_val"
     then
         echo "Error: '$new_val' is not a valid $col_type"
         return 1
     fi
 
-    # ---- primary key check (the primary key is column 1, as in validate_unique) ----
+    # ---- primary key check (the primary key, if the table has one, is column 1) ----
     typeset -i is_pk=0
-    [ $set_col_n -eq 1 ] && is_pk=1
+    if [ $set_col_n -eq 1 ] && sed -n '1p' "$schema_file" | grep -q ':PK$'
+    then
+        is_pk=1
+    fi
 
     if [ $is_pk -eq 1 ]
     then
-        validate_primary_key_unique "$table_name" "$new_val"
+        validate_primary_key_unique "$table_name" "$new_val" || return 1
     fi
 
     # find the rows to update (sets filtered_data)
-    apply_condition $table_name
+    apply_condition $table_name || return 1
 
     if [ -z "$filtered_data" ]
     then
