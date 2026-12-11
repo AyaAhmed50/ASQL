@@ -1,48 +1,55 @@
 #!/usr/bin/bash
 source core/database.sh
-source utils/print_database.sh
+source utils/show_databases.sh
 while true
 do
     echo "========================="
-    echo "     Create Database     "
+    echo "     Database Options    "
     echo "========================="
 
-    
-    PS3="Enter your choice(main): "
-    select choice in "create Database" "List Databases" "connect to a database" "drop database"  "Exit"
-    do
-        case $REPLY  in 
-        1) 
+    echo "1. create Database"
+    echo "2. List Databases"
+    echo "3. connect to a database"
+    echo "4. drop database"
+    echo "5. Exit"
+
+    read -p "Enter your choice(main): " REPLY
+    case $REPLY  in 
+    1)  
+        while true
+        do
+
             read -p "Enter database name to create: " dbname
             database_create "$dbname"
-            break
-        ;;
-        2) 
-            print_database 
-            break
-        ;;
-        3) 
-            read -p "Enter database name to connect: " dbname
-            validate_database_exist "$dbname"
-            if [ $check != 0 ]; then
-                source menus/database_menu.sh "$dbname";
-            else
-                echo "database does not exist"
+            if [[ $? -ne 1 ]]; then #if database isn't found then it will be created
+                break
+            else #will ask the user for another name if i's exist or the name is invalid
+                continue
             fi
-            break
-        ;;
-        4) 
-            read -p "Enter database name to delete: " dbname
-            database_drop "$dbname"
-            break
-        ;;
-        5)
-            break 2
-        ;;
-        *) 
-            echo "unknown command"
-        ;;
-        esac
-    done    
+        done
+    ;;
+    2) 
+        show_databases
+    ;;
+    3) 
+        read -p "Enter database name to connect: " dbname
+        validate_database_exist "$dbname"
+        if [ $check -eq 1 ]; then
+            source menus/database_menu.sh;
+        else
+            echo "database does not exist"
+        fi
+    ;;
+    4) 
+        read -p "Enter database name to delete: " dbname
+        database_drop "$dbname"
+    ;;
+    5)
+        break
+    ;;
+    *) 
+        echo "unknown command"
+    ;;
+    esac
 
 done
