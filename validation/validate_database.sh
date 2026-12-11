@@ -11,7 +11,7 @@ function validate_database_exist {
     fi
 }
 
-validate_database_name() {
+function validate_database_name {
     typeset db_name="$1"
 
     # Check if name is empty
