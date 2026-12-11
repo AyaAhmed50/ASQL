@@ -42,16 +42,20 @@ function update_data {
         return 1
     fi
 
-    read -p "Enter the new value: " new_val
+    while true
+    do
+        read -p "Enter the new value: " new_val
 
-    # ---- datatype check (schema line N = column N, assumed "name:type[:...]") ----
-    typeset col_type=$(sed -n "${set_col_n}p" "$schema_file" | cut -d: -f2)
+        typeset col_type=$(sed -n "${set_col_n}p" "$schema_file" | cut -d: -f2)
 
-    if ! validate_value_by_type "$col_type" "$new_val"
-    then
-        echo "Error: '$new_val' is not a valid $col_type"
-        return 1
-    fi
+        if ! validate_value_by_type "$col_type" "$new_val"
+        then
+            echo "Error: '$new_val' is not a valid $col_type"
+        else
+            break
+        fi
+    done
+
 
     # ---- primary key check (the primary key, if the table has one, is column 1) ----
     typeset -i is_pk=0

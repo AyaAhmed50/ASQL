@@ -12,7 +12,7 @@ function insert {
         typeset cols_type[$col_count]
         typeset values[$col_count]
 
-        # does this table have a primary key? (marked ":PK" on the first schema line)
+        # does this table have a primary key
         typeset -i has_pk=0
         if sed -n '1p' storage/databases/$dbname/$table_name/schema.txt | grep -q ':PK$'
         then
