@@ -1,0 +1,3 @@
+id:INT:PK
+name:VARCHAR
+hours:INT
